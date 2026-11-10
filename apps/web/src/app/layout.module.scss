@@ -1,0 +1,14 @@
+@use "../styles/mixins" as m;
+
+.shell {
+  position: relative;
+  max-width: m.$shell-max;
+  min-height: 100dvh;
+  margin: 0 auto;
+  padding-bottom: calc(#{m.$nav-h} + env(safe-area-inset-bottom));
+  background: var(--bg);
+
+  @media (min-width: m.$shell-max) {
+    border-inline: 1px solid var(--border);
+  }
+}

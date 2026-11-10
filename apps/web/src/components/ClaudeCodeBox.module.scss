@@ -1,0 +1,99 @@
+@use "../styles/mixins" as m;
+
+.wrap {
+  margin-top: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.desc {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+
+.box {
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--code);
+  overflow: hidden;
+}
+
+.pre {
+  @include m.mono;
+  margin: 0;
+  padding: 14px 16px;
+  font-size: 12px;
+  line-height: 1.75;
+  color: var(--text);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.toggle {
+  @include m.reset-button;
+  width: 100%;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border-top: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.chevron {
+  transition: transform 0.15s;
+
+  &[data-open="true"] {
+    transform: rotate(180deg);
+  }
+}
+
+.copyWrap {
+  position: relative;
+}
+
+.copyBtn {
+  @include m.reset-button;
+  width: 100%;
+  height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border-radius: 12px;
+  background: var(--text);
+  color: var(--bg);
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.toast {
+  position: absolute;
+  left: 50%;
+  bottom: 62px;
+  transform: translateX(-50%);
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: var(--text);
+  color: var(--bg);
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  pointer-events: none;
+
+  &[data-show="false"] {
+    opacity: 0;
+  }
+}

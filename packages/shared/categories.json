@@ -1,0 +1,9 @@
+[
+  { "slug": "coding-agent", "label": "코딩 에이전트" },
+  { "slug": "browser-agent", "label": "브라우저 에이전트" },
+  { "slug": "multi-agent", "label": "멀티 에이전트" },
+  { "slug": "mcp-server", "label": "MCP 서버" },
+  { "slug": "skill-plugin", "label": "스킬·플러그인" },
+  { "slug": "research", "label": "리서치" },
+  { "slug": "voice-multimodal", "label": "음성·멀티모달" }
+]
