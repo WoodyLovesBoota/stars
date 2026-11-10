@@ -1,7 +1,7 @@
 # CLAUDE.md — AI 에이전트 트렌드 대시보드
 
 > Claude Code가 이 레포에서 작업할 때 가장 먼저 읽는 안내서다.
-> 화면 설계는 Design 캔버스(https://claude.ai/artifact/DgS3Fjr5Z7uQkwTVATQ9Sh), 맥미니 AI 워커 운영은 `docs/WORKER.md`(작성 예정)를 본다.
+> 화면 설계는 Design 캔버스(https://claude.ai/artifact/DgS3Fjr5Z7uQkwTVATQ9Sh), 맥미니 AI 워커 운영은 `docs/WORKER.md`(Hermes에게 주는 세팅 프롬프트)를 본다.
 
 ## 1. 이 프로젝트가 하는 일
 
@@ -56,9 +56,12 @@ GitHub 스타 증가량으로 데일리·위클리·먼슬리 트렌드를 만�
 ├─ packages/
 │  ├─ shared/               타입, 카테고리, 프롬프트 조립 (collector·worker·web 공용)
 │  │  ├─ categories.json
-│  │  └─ src/
+│  │  ├─ schemas/{classify,summary}.schema.json   codex --output-schema용
+│  │  ├─ prompts/{classify,summarize}.md
+│  │  └─ src/                llm-output.ts(zod 재검증) 등
 │  ├─ collector/            GitHub Actions에서 도는 수집기 (`--dry-run`: DB 쓰기 없이 GitHub 호출만)
-│  └─ worker/               (예정) 맥미니에서 도는 AI 워커
+│  └─ worker/               맥미니에서 도는 AI 워커 (`--once`, `--dry-run`, `--limit N`)
+├─ docs/WORKER.md
 ├─ supabase/migrations/
 └─ .github/workflows/collect.yml
 ```
@@ -73,7 +76,7 @@ GitHub 스타 증가량으로 데일리·위클리·먼슬리 트렌드를 만�
 - `classifications.method = 'manual'`은 절대 덮어쓰지 않는다.
 - 뷰 `v_trending_cards` = trending_entries + repos + classifications(is_agent_related = true) + summaries(repo) + 최신 스타 + 직전 순위 + 데일리 연속 진입일 + 스킬 수. 홈은 이 뷰만 읽는다.
 - 상세 페이지는 추가로 `star_snapshots`(추이), `skills`(포함된 스킬)를 읽는다. 둘 다 anon select 허용.
-- 워커는 `select ... for update skip locked`로 작업을 잡는다. `running`이 30분 넘으면 `pending`으로 되돌린다. `attempts >= 3`이면 `failed`.
+- 워커는 `claim_ai_job(exclude_ids)` RPC(`select ... for update skip locked`)로 작업을 하나씩 잡는다. 한 실행에서 이미 잡은 작업은 다시 잡지 않는다(재시도는 다음 실행). `running`이 30분 넘으면 `pending`으로 되돌린다. `attempts >= 3`이면 `failed`.
 
 ## 6. 랭킹 계산
 
@@ -112,13 +115,14 @@ interface LLMRunner {
 | `SUPABASE_ANON_KEY` | web |
 | `NEXT_PUBLIC_SITE_URL` | web (공유 링크, 선택) |
 | `SUPABASE_SERVICE_ROLE_KEY` | collector, worker |
-| `GH_TOKEN` | collector (GitHub API). Actions에서는 기본 `GITHUB_TOKEN`을 넣는다 |
+| `GH_TOKEN` | collector (GitHub API). Actions에서는 기본 `GITHUB_TOKEN`을 넣는다. worker는 선택(README 조회 한도) |
+| `CODEX_MODEL` | worker, 선택 (비우면 Codex 기본 모델) |
 | `VERCEL_DEPLOY_HOOK_URL` | worker |
 | `LLM_RUNNER` | worker (`codex` 기본, `local` 가능) |
 | `LOCAL_LLM_BASE_URL`, `LOCAL_LLM_MODEL` | worker, `LLM_RUNNER=local`일 때 |
 | `WORKER_DAILY_LIMIT` | worker (기본 50) |
 
-비밀값은 커밋하지 않는다. `.env.example`만 유지한다. web은 `SUPABASE_URL`/`SUPABASE_ANON_KEY`가 없으면 `apps/web/src/lib/fixtures.ts`의 샘플 데이터로 뜬다(로컬 개발용).
+비밀값은 커밋하지 않는다. `.env.example`만 유지한다. worker는 레포 루트 `.env`를 직접 읽는다. web은 `SUPABASE_URL`/`SUPABASE_ANON_KEY`가 없으면 `apps/web/src/lib/fixtures.ts`의 샘플 데이터로 뜬다(로컬 개발용).
 
 ## 9. 작업 규칙
 
@@ -132,7 +136,7 @@ interface LLMRunner {
 1. ~~모노레포 뼈대, Supabase 마이그레이션, `.env.example`~~
 2. ~~collector: trending 3개 탭 스크래핑 → repos, trending_entries, star_snapshots, ai_jobs~~
 3. ~~`.github/workflows/collect.yml` (매일 00:00 UTC = 09:00 KST, 수동 실행 가능)~~
-4. worker: 작업 잠금, 규칙 분류, `CodexRunner`, 저장, Deploy Hook, `--once` 모드
+4. ~~worker: 작업 잠금, 규칙 분류, `CodexRunner`, 저장, Deploy Hook, `--once` 모드~~
 5. ~~web: 홈(트렌드), 레포 상세~~
 6. 2단계: computed 랭킹, 스킬 페이지, 카테고리, 아카이브, 검색
 

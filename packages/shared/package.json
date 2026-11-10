@@ -7,7 +7,12 @@
   "types": "./src/index.ts",
   "exports": {
     ".": "./src/index.ts",
-    "./categories.json": "./categories.json"
+    "./categories.json": "./categories.json",
+    "./schemas/*": "./schemas/*",
+    "./prompts/*": "./prompts/*"
+  },
+  "dependencies": {
+    "zod": "^4.6.7"
   },
   "scripts": {
     "build": "tsc --noEmit",

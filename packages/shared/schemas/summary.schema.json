@@ -1,0 +1,29 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["tagline", "what", "why_trending", "install", "usage", "example", "before_after"],
+  "properties": {
+    "tagline": { "type": "string" },
+    "what": { "type": "string" },
+    "why_trending": { "type": "string" },
+    "install": { "type": "string" },
+    "usage": { "type": "array", "items": { "type": "string" } },
+    "example": { "type": "string" },
+    "before_after": {
+      "anyOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["scenario", "before", "after", "try_prompt"],
+          "properties": {
+            "scenario": { "type": "string" },
+            "before": { "type": "string" },
+            "after": { "type": "string" },
+            "try_prompt": { "type": "string" }
+          }
+        },
+        { "type": "null" }
+      ]
+    }
+  }
+}
