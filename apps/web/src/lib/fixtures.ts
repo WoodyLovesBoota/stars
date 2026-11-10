@@ -1,5 +1,5 @@
-import { buildClaudeCodePrompt, type Period, type SkillRow, type StarSnapshotRow, type TrendingCardRow } from "@stars/shared";
-import { addDays } from "./format";
+import { buildClaudeCodePrompt, hotScore, type Period, type SkillRow, type StarSnapshotRow, type TrendingCardRow } from "@stars/shared";
+import { addDays } from "@stars/shared";
 
 /**
  * Sample data for local development when SUPABASE_URL / SUPABASE_ANON_KEY are not set.
@@ -95,10 +95,6 @@ export function fixtureCards(today: string): TrendingCardRow[] {
       };
     }),
   );
-}
-
-function hotScore(delta: number, base: number): number {
-  return delta * Math.log10(1 + (delta / (base + 100)) * 100);
 }
 
 export function fixtureSnapshots(repoId: string, today: string): StarSnapshotRow[] {

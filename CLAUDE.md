@@ -57,10 +57,10 @@ GitHub 스타 증가량으로 데일리·위클리·먼슬리 트렌드를 만�
 │  ├─ shared/               타입, 카테고리, 프롬프트 조립 (collector·worker·web 공용)
 │  │  ├─ categories.json
 │  │  └─ src/
-│  ├─ collector/            (예정) GitHub Actions에서 도는 수집기
+│  ├─ collector/            GitHub Actions에서 도는 수집기 (`--dry-run`: DB 쓰기 없이 GitHub 호출만)
 │  └─ worker/               (예정) 맥미니에서 도는 AI 워커
 ├─ supabase/migrations/
-└─ .github/workflows/collect.yml   (예정)
+└─ .github/workflows/collect.yml
 ```
 
 규칙: `apps/web`은 DB를 **읽기만** 한다(anon key + RLS read-only). 쓰기는 collector와 worker만 service role key로 한다.
@@ -112,7 +112,7 @@ interface LLMRunner {
 | `SUPABASE_ANON_KEY` | web |
 | `NEXT_PUBLIC_SITE_URL` | web (공유 링크, 선택) |
 | `SUPABASE_SERVICE_ROLE_KEY` | collector, worker |
-| `GH_TOKEN` | collector (GitHub API) |
+| `GH_TOKEN` | collector (GitHub API). Actions에서는 기본 `GITHUB_TOKEN`을 넣는다 |
 | `VERCEL_DEPLOY_HOOK_URL` | worker |
 | `LLM_RUNNER` | worker (`codex` 기본, `local` 가능) |
 | `LOCAL_LLM_BASE_URL`, `LOCAL_LLM_MODEL` | worker, `LLM_RUNNER=local`일 때 |
@@ -130,8 +130,15 @@ interface LLMRunner {
 ## 10. 구현 순서 (MVP)
 
 1. ~~모노레포 뼈대, Supabase 마이그레이션, `.env.example`~~
-2. collector: trending 3개 탭 스크래핑 → repos, trending_entries, star_snapshots, ai_jobs
-3. `.github/workflows/collect.yml` (매일 00:00 UTC = 09:00 KST, 수동 실행 가능)
+2. ~~collector: trending 3개 탭 스크래핑 → repos, trending_entries, star_snapshots, ai_jobs~~
+3. ~~`.github/workflows/collect.yml` (매일 00:00 UTC = 09:00 KST, 수동 실행 가능)~~
 4. worker: 작업 잠금, 규칙 분류, `CodexRunner`, 저장, Deploy Hook, `--once` 모드
 5. ~~web: 홈(트렌드), 레포 상세~~
 6. 2단계: computed 랭킹, 스킬 페이지, 카테고리, 아카이브, 검색
+
+## 11. collector 동작 메모
+
+- GitHub Trending 3개 탭을 파싱하고, Search API(에이전트 토픽)로 후보를 추가해 `is_tracked = true`로 추적한다. 추적 중인 모든 레포는 매일 스냅샷을 남긴다(이후 computed 랭킹용).
+- `trending_entries`는 Trending에 오른 레포만, `source = 'github_trending'`으로 넣는다.
+- `ai_jobs`도 Trending에 오른 레포만 넣는다. 분류가 없거나 README가 바뀌면(manual 제외) `classify`, 에이전트인데 요약의 `source_sha`가 현재 README sha와 다르면 `summarize`. README가 없으면 `source_sha = 'no-readme'`.
+- 스킬(`skills` 테이블) 수집은 아직 없다.
