@@ -31,3 +31,30 @@
     color: var(--text);
   }
 }
+
+// Desktop: the same nav sits centered in the sticky header instead of at the bottom.
+@media (min-width: m.$desktop) {
+  .nav {
+    top: 0;
+    bottom: auto;
+    width: auto;
+    height: m.$header-h;
+    padding-bottom: 0;
+    display: flex;
+    gap: 4px;
+    background: transparent;
+    border-top: 0;
+  }
+
+  .item {
+    flex-direction: row;
+    gap: 8px;
+    padding: 0 14px;
+    font-size: 14px;
+
+    svg {
+      width: 18px;
+      height: 18px;
+    }
+  }
+}

@@ -69,7 +69,7 @@ export function TrendBoard({ data, today }: { data: BoardData; today: string }) 
   }
 
   return (
-    <>
+    <div className={styles.board}>
       <div role="tablist" aria-label="기간" className={styles.tabs}>
         {PERIOD_TABS.map((p) => (
           <button
@@ -160,6 +160,6 @@ export function TrendBoard({ data, today }: { data: BoardData; today: string }) 
           </>
         )}
       </section>
-    </>
+    </div>
   );
 }

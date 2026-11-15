@@ -43,3 +43,14 @@
     opacity: 0;
   }
 }
+
+@media (min-width: m.$desktop) {
+  .header {
+    padding: 0 20px;
+  }
+
+  // The nav takes the center of the header on desktop.
+  .title {
+    display: none;
+  }
+}

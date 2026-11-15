@@ -11,4 +11,9 @@
   @media (min-width: m.$shell-max) {
     border-inline: 1px solid var(--border);
   }
+
+  @media (min-width: m.$desktop) {
+    max-width: m.$shell-desktop;
+    padding-bottom: 0;
+  }
 }

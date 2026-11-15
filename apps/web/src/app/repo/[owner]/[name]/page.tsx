@@ -99,105 +99,107 @@ export default async function RepoPage({ params }: { params: Promise<Params> }) 
           </div>
         </dl>
 
-        {full ? (
-          <>
-            <section className={styles.taglineSec}>
-              <p className={styles.tagline}>{card.tagline}</p>
-              <p className={styles.aiNote}>AI가 README를 바탕으로 요약했어요.</p>
-            </section>
-
-            {card.what && (
-              <section className={styles.sec}>
-                <h2 className={styles.h2}>무엇인가요?</h2>
-                <p className={styles.body}>{card.what}</p>
+        <div className={styles.content}>
+          {full ? (
+            <>
+              <section className={styles.taglineSec}>
+                <p className={styles.tagline}>{card.tagline}</p>
+                <p className={styles.aiNote}>AI가 README를 바탕으로 요약했어요.</p>
               </section>
-            )}
 
-            {card.why_trending && (
-              <section className={styles.sec}>
-                <h2 className={styles.h2}>왜 뜨고 있나요?</h2>
-                <p className={styles.body}>
-                  <span className={styles.guess}>추정</span>
-                  {card.why_trending}
-                </p>
-              </section>
-            )}
-
-            <section className={styles.secWide}>
-              {ba && (
-                <>
-                  <h2 className={styles.h2Lg}>써보면 이렇게 달라져요</h2>
-                  <p className={styles.scenario}>{ba.scenario}</p>
-                  <div className={styles.compare}>
-                    <div className={styles.before}>
-                      <span className={styles.compareLabel}>없이</span>
-                      <p>{ba.before}</p>
-                    </div>
-                    <div className={styles.after}>
-                      <span className={styles.compareLabel}>쓰면</span>
-                      <p>{ba.after}</p>
-                    </div>
-                  </div>
-                  {ba.try_prompt && (
-                    <div className={styles.tryBox}>
-                      <span className={styles.compareLabel}>이렇게 말해보세요</span>
-                      <p className={styles.tryText}>“{ba.try_prompt}”</p>
-                      <CopyButton text={ba.try_prompt} className={styles.tryCopy} />
-                    </div>
-                  )}
-                  <p className={styles.exampleNote}>설명을 위한 예시 상황이에요.</p>
-                </>
+              {card.what && (
+                <section className={styles.sec}>
+                  <h2 className={styles.h2}>무엇인가요?</h2>
+                  <p className={styles.body}>{card.what}</p>
+                </section>
               )}
-              <ClaudeCodeBox prompt={ccPrompt} />
-            </section>
 
-            {card.install && (
+              {card.why_trending && (
+                <section className={styles.sec}>
+                  <h2 className={styles.h2}>왜 뜨고 있나요?</h2>
+                  <p className={styles.body}>
+                    <span className={styles.guess}>추정</span>
+                    {card.why_trending}
+                  </p>
+                </section>
+              )}
+
               <section className={styles.secWide}>
-                <h2 className={styles.h2}>설치</h2>
-                <CodeBlock code={card.install} />
+                {ba && (
+                  <>
+                    <h2 className={styles.h2Lg}>써보면 이렇게 달라져요</h2>
+                    <p className={styles.scenario}>{ba.scenario}</p>
+                    <div className={styles.compare}>
+                      <div className={styles.before}>
+                        <span className={styles.compareLabel}>없이</span>
+                        <p>{ba.before}</p>
+                      </div>
+                      <div className={styles.after}>
+                        <span className={styles.compareLabel}>쓰면</span>
+                        <p>{ba.after}</p>
+                      </div>
+                    </div>
+                    {ba.try_prompt && (
+                      <div className={styles.tryBox}>
+                        <span className={styles.compareLabel}>이렇게 말해보세요</span>
+                        <p className={styles.tryText}>“{ba.try_prompt}”</p>
+                        <CopyButton text={ba.try_prompt} className={styles.tryCopy} />
+                      </div>
+                    )}
+                    <p className={styles.exampleNote}>설명을 위한 예시 상황이에요.</p>
+                  </>
+                )}
+                <ClaudeCodeBox prompt={ccPrompt} />
               </section>
-            )}
 
-            {card.usage && card.usage.length > 0 && (
-              <section className={styles.sec}>
-                <h2 className={styles.h2}>사용법</h2>
-                <ol className={styles.steps}>
-                  {card.usage.map((u, i) => (
-                    <li key={i}>
-                      <span className={styles.stepNum}>{i + 1}</span>
-                      <span>
-                        <InlineCode text={u} codeClassName={styles.code} />
-                      </span>
-                    </li>
-                  ))}
-                </ol>
+              {card.install && (
+                <section className={styles.secWide}>
+                  <h2 className={styles.h2}>설치</h2>
+                  <CodeBlock code={card.install} />
+                </section>
+              )}
+
+              {card.usage && card.usage.length > 0 && (
+                <section className={styles.sec}>
+                  <h2 className={styles.h2}>사용법</h2>
+                  <ol className={styles.steps}>
+                    {card.usage.map((u, i) => (
+                      <li key={i}>
+                        <span className={styles.stepNum}>{i + 1}</span>
+                        <span>
+                          <InlineCode text={u} codeClassName={styles.code} />
+                        </span>
+                      </li>
+                    ))}
+                  </ol>
+                </section>
+              )}
+
+              {card.example && (
+                <section className={styles.sec}>
+                  <h2 className={styles.h2}>README 예시</h2>
+                  <CodeBlock code={card.example} variant="example" />
+                </section>
+              )}
+            </>
+          ) : (
+            <>
+              <section className={styles.pendingHead}>
+                <span className={styles.pendingBadge}>요약 준비 중</span>
+                {card.description && <p className={styles.pendingDesc}>{card.description}</p>}
               </section>
-            )}
-
-            {card.example && (
-              <section className={styles.sec}>
-                <h2 className={styles.h2}>README 예시</h2>
-                <CodeBlock code={card.example} variant="example" />
+              <section className={styles.pendingBox}>
+                <p>한국어 요약을 준비하고 있어요. 그동안 원문 README에서 설치 방법과 사용법을 확인해 보세요.</p>
+                <a href={readmeUrl} target="_blank" rel="noopener noreferrer" className={styles.readmeBtn}>
+                  <Book size={16} />
+                  README에서 설치 방법 보기
+                </a>
               </section>
-            )}
-          </>
-        ) : (
-          <>
-            <section className={styles.pendingHead}>
-              <span className={styles.pendingBadge}>요약 준비 중</span>
-              {card.description && <p className={styles.pendingDesc}>{card.description}</p>}
-            </section>
-            <section className={styles.pendingBox}>
-              <p>한국어 요약을 준비하고 있어요. 그동안 원문 README에서 설치 방법과 사용법을 확인해 보세요.</p>
-              <a href={readmeUrl} target="_blank" rel="noopener noreferrer" className={styles.readmeBtn}>
-                <Book size={16} />
-                README에서 설치 방법 보기
-              </a>
-            </section>
-          </>
-        )}
+            </>
+          )}
+        </div>
 
-        <section className={styles.sec}>
+        <section className={`${styles.sec} ${styles.chartSec}`}>
           <div className={styles.secHead}>
             <h2 className={styles.h2}>스타 추이</h2>
             <span className={styles.secMeta}>최근 30일</span>
@@ -206,7 +208,7 @@ export default async function RepoPage({ params }: { params: Promise<Params> }) 
         </section>
 
         {full && skills.length > 0 && (
-          <section className={styles.sec}>
+          <section className={`${styles.sec} ${styles.skillsSec}`}>
             <div className={styles.secHead}>
               <h2 className={styles.h2}>포함된 스킬</h2>
               <span className={styles.secMeta}>{skills.length}개</span>

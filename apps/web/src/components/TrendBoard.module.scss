@@ -201,3 +201,88 @@
     color: var(--muted);
   }
 }
+
+// Desktop: period tabs across the top, categories as a sticky side list, cards in two columns.
+@media (min-width: m.$desktop) {
+  .board {
+    display: grid;
+    grid-template-columns: 220px minmax(0, 1fr);
+    column-gap: 32px;
+    padding: 0 32px 40px;
+  }
+
+  .tabs {
+    grid-column: 1 / -1;
+    margin: 0 -32px;
+    padding: 0 32px;
+  }
+
+  .tab {
+    flex: none;
+    height: 52px;
+    padding: 0 20px;
+  }
+
+  .chips {
+    grid-column: 1;
+    grid-row: 2 / span 4;
+    align-self: start;
+    position: sticky;
+    top: calc(#{m.$header-h} + 20px);
+    flex-direction: column;
+    gap: 4px;
+    overflow: visible;
+    padding: 20px 0 0;
+  }
+
+  .chip {
+    height: 40px;
+    border-radius: 10px;
+    border-color: transparent;
+    background: transparent;
+    font-size: 14px;
+    text-align: left;
+
+    &[aria-pressed="false"]:hover {
+      background: var(--sunken);
+    }
+  }
+
+  .sortRow,
+  .stale,
+  .updated,
+  .list {
+    grid-column: 2;
+  }
+
+  .sortRow {
+    padding: 20px 0 0;
+  }
+
+  .tooltip {
+    left: 0;
+    top: 64px;
+  }
+
+  .stale {
+    margin: 12px 0 0;
+  }
+
+  .updated {
+    padding: 12px 0 0;
+  }
+
+  .list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+    gap: 14px;
+    padding: 12px 0 0;
+  }
+
+  .empty,
+  .moreBtn,
+  .note {
+    grid-column: 1 / -1;
+  }
+}
