@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { classifyOutputSchema, summaryOutputSchema } from "@stars/shared";
 import { classifyPrompt, SCHEMA_PATHS, summarizePrompt } from "../src/prompts";
+import { planReclassify } from "../src/reclassify";
 import { ruleClassify } from "../src/rules";
 import { codexArgs, sanitizedEnv } from "../src/runners/codex";
 import { keepIfInReadme } from "../src/verbatim";
@@ -17,6 +18,10 @@ describe("ruleClassify", () => {
   });
   it("sends AI-ish repos to the LLM even without agent terms", () => {
     expect(ruleClassify({ description: "LLM inference server", topics: [], readme: "" }).clearlyNotAgent).toBe(false);
+  });
+  it("sends agent-ready tools to the LLM", () => {
+    expect(ruleClassify({ description: "A design system that is fully customizable and agent ready", topics: [], readme: "" }).clearlyNotAgent).toBe(false);
+    expect(ruleClassify({ description: "Component docs", topics: [], readme: "We ship an AGENTS.md and llms.txt." }).clearlyNotAgent).toBe(false);
   });
   it("only looks at the README head", () => {
     const readme = "x".repeat(5000) + " autonomous agent";
@@ -91,5 +96,28 @@ describe("codex runner", () => {
   it("strips API key variables", () => {
     const env = sanitizedEnv({ PATH: "/bin", OPENAI_API_KEY: "k", CODEX_API_KEY: "k2" });
     expect(env).toEqual({ PATH: "/bin" });
+  });
+});
+
+describe("planReclassify", () => {
+  it("resets the latest classify job of non-agent, non-manual repos only", () => {
+    const plan = planReclassify(
+      [
+        { repo_id: "a", is_agent_related: false, method: "llm" },
+        { repo_id: "b", is_agent_related: false, method: "rule" },
+        { repo_id: "c", is_agent_related: false, method: "manual" },
+        { repo_id: "d", is_agent_related: true, method: "llm" },
+        { repo_id: "e", is_agent_related: false, method: "llm" },
+      ],
+      [
+        { id: 1, target_id: "a" },
+        { id: 7, target_id: "a" },
+        { id: 3, target_id: "b" },
+        { id: 4, target_id: "c" },
+        { id: 5, target_id: "d" },
+      ],
+    );
+    expect(plan.resetJobIds).toEqual([7, 3]);
+    expect(plan.insertRepoIds).toEqual(["e"]);
   });
 });

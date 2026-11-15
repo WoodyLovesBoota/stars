@@ -6,6 +6,7 @@ import { createClient } from "@supabase/supabase-js";
 import { todayKst } from "@stars/shared";
 import { createDryRunStore } from "./dry-run-store";
 import { runOnce } from "./process";
+import { requeueClassify } from "./reclassify";
 import { fetchReadme } from "./readme";
 import { createCodexRunner } from "./runners/codex";
 import { createLocalRunner } from "./runners/local";
@@ -46,7 +47,9 @@ async function triggerDeploy() {
 
 async function main() {
   if (!process.argv.includes("--once")) {
-    throw new Error("Run with --once (launchd schedules hourly runs). Add --dry-run to print results without writing.");
+    throw new Error(
+      "Run with --once (launchd schedules hourly runs). Add --dry-run to print results without writing, --reclassify to re-judge recent non-agent repos first.",
+    );
   }
   const dryRun = process.argv.includes("--dry-run");
   const db = createClient(env("SUPABASE_URL"), env("SUPABASE_SERVICE_ROLE_KEY"), { auth: { persistSession: false } });
@@ -57,6 +60,10 @@ async function main() {
   const store = dryRun ? createDryRunStore(db, print) : createSupabaseStore(db);
 
   console.log(`worker ${new Date().toISOString()} runner=${runner.model}${dryRun ? " (dry run: no DB writes)" : ""}`);
+  // After the classify criteria change: put recent non-agent repos back in the queue (manual ones are kept).
+  if (process.argv.includes("--reclassify")) {
+    await requeueClassify(db, { today, sinceDays: Number(argValue("--since-days") ?? 30), dryRun });
+  }
   const result = await runOnce(
     { store, runner, fetchReadme: (n) => fetchReadme(n, process.env.GH_TOKEN || undefined) },
     {

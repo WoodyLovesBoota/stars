@@ -6,6 +6,7 @@ const AGENT_TERMS = [
   /\bagents?\b/, /\bagentic\b/, /\bmcp\b/, /model context protocol/, /claude[\s-]?code/, /\bcodex\b/,
   /\bcopilot\b/, /\bcursor\b/, /skill\.md/, /\bsub-?agents?\b/, /multi-?agent/, /\bautonomous\b/,
   /\blangchain\b/, /\blanggraph\b/, /\bcrewai\b/, /\bautogen\b/, /computer[\s-]use/, /\btool[\s-]?calling\b/,
+  /agents\.md/, /llms\.txt/, /\b(ai|llm)[\s-](friendly|native|ready)\b/, /\bai assistants?\b/,
 ];
 const AI_TERMS = [
   /\bllms?\b/, /\bgpt/, /\bopenai\b/, /\banthropic\b/, /\bclaude\b/, /\bgemini\b/, /\bai\b/,

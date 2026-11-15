@@ -5,7 +5,7 @@
 
 ## 1. 이 프로젝트가 하는 일
 
-GitHub 스타 증가량으로 데일리·위클리·먼슬리 트렌드를 만들고, 그중 **AI 에이전트 관련 레포와 스킬만** 골라 한국어 요약 카드(한 줄 소개, 설명, 설치, 사용법, 예시)로 보여주는 웹사이트.
+GitHub 스타 증가량으로 데일리·위클리·먼슬리 트렌드를 만들고, 그중 **AI 에이전트 관련 레포와 스킬만**(에이전트 친화 도구·LLM 앱까지 넓게, 기준은 `packages/shared/prompts/classify.md`) 골라 한국어 요약 카드(한 줄 소개, 설명, 설치, 사용법, 예시)로 보여주는 웹사이트.
 
 절대 조건:
 
@@ -90,6 +90,7 @@ GitHub 스타 증가량으로 데일리·위클리·먼슬리 트렌드를 만�
 
 - 카테고리 목록은 `packages/shared/categories.json`이 유일한 원천이다. 코드에 하드코딩 금지.
 - 분류 1단계(규칙): topics/description/README 앞부분 키워드 점수. 확실히 낮으면 `is_agent_related = false, method = 'rule'`로 끝내고 LLM을 부르지 않는다.
+- 분류 기준(`classify.md`)을 바꾸면 기존 판정은 자동으로 다시 돌지 않는다. 워커를 `--once --reclassify`로 한 번 돌려 최근 30일 Trending의 비에이전트 레포(manual 제외)를 다시 큐에 넣는다.
 - 분류 2단계와 요약은 워커가 `LLMRunner` 인터페이스로만 호출한다.
 
 ```ts
@@ -122,7 +123,7 @@ interface LLMRunner {
 | `LOCAL_LLM_BASE_URL`, `LOCAL_LLM_MODEL` | worker, `LLM_RUNNER=local`일 때 |
 | `WORKER_DAILY_LIMIT` | worker (기본 50) |
 
-비밀값은 커밋하지 않는다. `.env.example`만 유지한다. worker는 레포 루트 `.env`를 직접 읽는다. web은 `SUPABASE_URL`/`SUPABASE_ANON_KEY`가 없으면 `apps/web/src/lib/fixtures.ts`의 샘플 데이터로 뜬다(로컬 개발용).
+비밀값은 커밋하지 않는다. `.env.example`만 유지한다. worker는 레포 루트 `.env`를 직접 읽는다. web은 샘플 데이터가 없다. `SUPABASE_URL`/`SUPABASE_ANON_KEY`가 없으면 로컬에선 빈 상태("아직 수집된 순위가 없어요")로 뜨고, Vercel에선 빌드가 실패한다.
 
 ## 9. 작업 규칙
 

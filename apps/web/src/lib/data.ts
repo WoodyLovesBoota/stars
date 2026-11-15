@@ -1,7 +1,6 @@
 import "server-only";
 import type { Period, SkillRow, StarSnapshotRow, TrendingCardRow } from "@stars/shared";
-import { fixtureBestDailyRank, fixtureCards, fixtureSkills, fixtureSnapshots } from "./fixtures";
-import { addDays, todayKst } from "./format";
+import { addDays } from "./format";
 import { getSupabase } from "./supabase";
 
 export const PERIODS: readonly Period[] = ["daily", "weekly", "monthly"];
@@ -24,10 +23,8 @@ function pickSource(rows: TrendingCardRow[]): TrendingCardRow[] {
 
 async function latestRanking(period: Period): Promise<PeriodRanking> {
   const db = getSupabase();
-  if (!db) {
-    const today = todayKst();
-    return { date: today, rows: pickSource(fixtureCards(today).filter((r) => r.period === period)) };
-  }
+  // No DB configured (local dev only): show the real "nothing collected yet" state.
+  if (!db) return { date: null, rows: [] };
 
   const latest = await db
     .from("v_trending_cards")
@@ -80,22 +77,7 @@ function gainFromCards(cards: TrendingCardRow[], period: Period, latestDate: str
 
 export async function getRepoDetail(fullName: string): Promise<RepoDetail | null> {
   const db = getSupabase();
-
-  if (!db) {
-    const today = todayKst();
-    const cards = fixtureCards(today).filter((c) => c.full_name === fullName);
-    const card = cards.find((c) => c.period === "daily") ?? cards[0];
-    if (!card) return null;
-    const snapshots = fixtureSnapshots(card.repo_id, today);
-    return {
-      card,
-      todayGain: gainFromCards(cards, "daily", today),
-      weekGain: gainFromCards(cards, "weekly", today),
-      best: fixtureBestDailyRank(card.repo_id, today),
-      snapshots,
-      skills: fixtureSkills(card.repo_id),
-    };
-  }
+  if (!db) return null;
 
   const cardsRes = await db
     .from("v_trending_cards")

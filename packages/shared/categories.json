@@ -5,5 +5,7 @@
   { "slug": "mcp-server", "label": "MCP 서버" },
   { "slug": "skill-plugin", "label": "스킬·플러그인" },
   { "slug": "research", "label": "리서치" },
-  { "slug": "voice-multimodal", "label": "음성·멀티모달" }
+  { "slug": "voice-multimodal", "label": "음성·멀티모달" },
+  { "slug": "agent-ready-tool", "label": "에이전트 친화 도구" },
+  { "slug": "llm-app", "label": "LLM 앱·도구" }
 ]

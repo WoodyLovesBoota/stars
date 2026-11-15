@@ -108,6 +108,8 @@ cd ~/agent-trends && pnpm --filter worker start -- --once --dry-run
 
 ## 5단계: launchd 등록 (매시 정각)
 
+실행할 때마다 `git pull`로 최신 코드를 받는다(pull이 실패해도 워커는 기존 코드로 돈다). 그래서 레포를 push하면 다음 정각부터 맥미니에 반영된다.
+
 launchd는 `.zshrc`를 읽지 않는다. 그래서 `codex`, `node`, `pnpm`이 있는 디렉터리를 plist에 `PATH`로 직접 넣는다.
 
 1. 경로 확인: `dirname "$(which codex)"`, `dirname "$(which node)"`, `dirname "$(which pnpm)"`
@@ -123,7 +125,7 @@ launchd는 `.zshrc`를 읽지 않는다. 그래서 `codex`, `node`, `pnpm`이 �
   <key>ProgramArguments</key>
   <array>
     <string>/bin/zsh</string><string>-lc</string>
-    <string>pnpm --filter worker start -- --once</string>
+    <string>git pull --ff-only -q &amp;&amp; pnpm i --frozen-lockfile --silent; pnpm --filter worker start -- --once</string>
   </array>
   <key>EnvironmentVariables</key>
   <dict>
@@ -150,6 +152,7 @@ launchd는 `.zshrc`를 읽지 않는다. 그래서 `codex`, `node`, `pnpm`이 �
 - 로그 마지막 JSON의 `stoppedBy`가 `usage-limit`인지 → `WORKER_DAILY_LIMIT`을 절반으로 줄이자고 제안
 - `codex login status`가 로그아웃 상태인지 → 재로그인 안내
 - 레포 업데이트가 필요하다고 내가 말하면: `cd ~/agent-trends && git pull && pnpm i`
+- 분류 기준이 바뀌었다고 내가 말하면: 위 업데이트 후 `cd ~/agent-trends && pnpm --filter worker start -- --once --reclassify --dry-run`으로 다시 큐에 들어갈 개수를 보여주고, 내 확인을 받은 뒤 `--dry-run` 없이 한 번 실행한다. 하루 한도(`WORKER_DAILY_LIMIT`)에 걸린 나머지는 매시 실행이 이어서 처리한다.
 
 ## 참고: 워커 내부 동작 (코드는 레포에 있음)
 
