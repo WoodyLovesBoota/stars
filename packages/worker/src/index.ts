@@ -5,6 +5,7 @@ import { fileURLToPath } from "node:url";
 import { createClient } from "@supabase/supabase-js";
 import { todayKst } from "@stars/shared";
 import { createDryRunStore } from "./dry-run-store";
+import { collectSecrets } from "./leak-guard";
 import { runOnce } from "./process";
 import { requeueClassify } from "./reclassify";
 import { fetchReadme } from "./readme";
@@ -65,7 +66,7 @@ async function main() {
     await requeueClassify(db, { today, sinceDays: Number(argValue("--since-days") ?? 30), dryRun });
   }
   const result = await runOnce(
-    { store, runner, fetchReadme: (n) => fetchReadme(n, process.env.GH_TOKEN || undefined) },
+    { store, runner, fetchReadme: (n) => fetchReadme(n, process.env.GH_TOKEN || undefined), secrets: collectSecrets() },
     {
       dailyLimit: Number(process.env.WORKER_DAILY_LIMIT ?? 50),
       maxJobs: Number(argValue("--limit") ?? (dryRun ? 4 : 30)),

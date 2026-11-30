@@ -103,6 +103,7 @@ interface LLMRunner {
 - 요약의 `install`, `example`은 README에 **실제로 있는 문자열만** 허용한다. 저장 전 README 안에 포함되는지 코드로 검사하고, 없으면 빈 값으로 저장한다.
 - `before_after`는 "이 도구 없이 vs 있을 때"를 보여주는 **설명용 시나리오**다. `scenario`, `before`(2문장 이내), `after`(2문장 이내), `try_prompt`로 구성한다. README에 없는 기능·수치·성능 주장은 쓰지 않는다. 근거가 없으면 `null`.
 - `summaries.source_sha`가 현재 README sha와 같으면 재생성하지 않는다.
+- README는 신뢰할 수 없는 입력(프롬프트 인젝션)이다. `codex exec`에는 허용 목록 env만 넘기고(`runners/codex.ts`의 `ALLOWED_ENV`), 모든 LLM 출력은 저장 전 `packages/worker/src/leak-guard.ts`로 비밀값(로컬 env·Codex 로그인 토큰·키 패턴) 포함 여부를 검사한다. 걸리면 저장하지 않고 작업을 실패 처리한다.
 
 ### 7.1 Claude Code 복붙 프롬프트 (`claude_code_prompt`)
 

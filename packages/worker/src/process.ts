@@ -3,12 +3,15 @@ import { classifyPrompt, SCHEMA_PATHS, summarizePrompt } from "./prompts";
 import { ruleClassify } from "./rules";
 import { UsageLimitError, type Job, type LLMRunner, type Readme, type WorkerStore } from "./types";
 import { keepIfInReadme } from "./verbatim";
+import { assertNoSecrets } from "./leak-guard";
 
 export interface WorkerDeps {
   store: WorkerStore;
   runner: LLMRunner;
   fetchReadme: (fullName: string) => Promise<Readme | null>;
   log?: (msg: string) => void;
+  /** Local secret values that must never be saved (see leak-guard.ts). */
+  secrets?: string[];
 }
 
 export type JobOutcome =
@@ -48,6 +51,7 @@ export async function processJob(job: Job, deps: WorkerDeps): Promise<JobOutcome
     }
 
     const raw = await deps.runner.run<unknown>(classifyPrompt(repo, readmeText), SCHEMA_PATHS.classify);
+    assertNoSecrets(raw, readmeText, deps.secrets ?? []);
     const out = classifyOutputSchema.parse(raw);
     await deps.store.saveClassification({
       repo_id: repo.id,
@@ -76,6 +80,7 @@ export async function processJob(job: Job, deps: WorkerDeps): Promise<JobOutcome
     summarizePrompt(repo, categoryLabel(existing.category), readmeText),
     SCHEMA_PATHS.summary,
   );
+  assertNoSecrets(raw, readmeText, deps.secrets ?? []);
   const out = summaryOutputSchema.parse(raw);
   const install = keepIfInReadme(out.install, readmeText);
   const example = keepIfInReadme(out.example, readmeText);

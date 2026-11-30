@@ -4,7 +4,18 @@ import { join } from "node:path";
 import { UsageLimitError, type LLMRunner } from "../types";
 
 const USAGE_LIMIT = /usage limit|rate limit|quota|too many requests|429/i;
-const BLOCKED_ENV = ["OPENAI_API_KEY", "CODEX_API_KEY", "OPENAI_BASE_URL", "CODEX_ACCESS_TOKEN"];
+/**
+ * Only these variables reach `codex exec`. README text is untrusted input (prompt injection),
+ * so the child must never see worker secrets (SUPABASE_SERVICE_ROLE_KEY, VERCEL_DEPLOY_HOOK_URL, GH_TOKEN)
+ * or API keys (ChatGPT OAuth login only, CLAUDE.md §1).
+ */
+const ALLOWED_ENV = [
+  "PATH", "HOME", "USER", "LOGNAME", "SHELL", "TMPDIR", "TERM",
+  "LANG", "LC_ALL", "LC_CTYPE",
+  "CODEX_HOME",
+  "HTTP_PROXY", "HTTPS_PROXY", "NO_PROXY", "http_proxy", "https_proxy", "no_proxy",
+  "SSL_CERT_FILE", "SSL_CERT_DIR", "NODE_EXTRA_CA_CERTS",
+];
 
 export interface CodexRunnerOptions {
   /** Scratch directory for prompts/outputs and the agent's working root. */
@@ -31,10 +42,10 @@ export function codexArgs(schemaPath: string, outFile: string, workDir: string, 
   ];
 }
 
-/** ChatGPT-login (OAuth) environment only: API-key variables are stripped (CLAUDE.md §1). */
+/** Allowlisted environment for the codex child; everything else (secrets, API keys) is dropped. */
 export function sanitizedEnv(env: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
-  const out = { ...env };
-  for (const k of BLOCKED_ENV) delete out[k];
+  const out: NodeJS.ProcessEnv = {};
+  for (const k of ALLOWED_ENV) if (env[k] !== undefined) out[k] = env[k];
   return out;
 }
 

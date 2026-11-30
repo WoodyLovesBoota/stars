@@ -93,9 +93,18 @@ describe("codex runner", () => {
     ]);
     expect(codexArgs("/s", "/o", "/w", "gpt-x")).toContain("gpt-x");
   });
-  it("strips API key variables", () => {
-    const env = sanitizedEnv({ PATH: "/bin", OPENAI_API_KEY: "k", CODEX_API_KEY: "k2" });
-    expect(env).toEqual({ PATH: "/bin" });
+  it("passes only allowlisted variables (no secrets, no API keys)", () => {
+    const env = sanitizedEnv({
+      PATH: "/bin",
+      HOME: "/h",
+      OPENAI_API_KEY: "k",
+      CODEX_API_KEY: "k2",
+      SUPABASE_SERVICE_ROLE_KEY: "srk",
+      SUPABASE_URL: "u",
+      VERCEL_DEPLOY_HOOK_URL: "hook",
+      GH_TOKEN: "t",
+    });
+    expect(env).toEqual({ PATH: "/bin", HOME: "/h" });
   });
 });
 
